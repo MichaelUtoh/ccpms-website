@@ -7,6 +7,7 @@ import { OpenModalButton } from "./ModalProvider";
 const links = [
   ["/#mobile-pbx", "Mobile Cloud PBX"],
   ["/ccpms", "CCPMS"],
+  ["/qae", "QAE"],
   ["/#how-it-works", "How It Works"],
   ["/#pricing", "Pricing"],
 ];

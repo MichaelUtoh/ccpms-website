@@ -103,8 +103,8 @@ export default function HomePage() {
             <div>
               <div className="eyebrow">YOUR BUSINESS. YOUR NUMBER. YOUR IDENTITY.</div>
               <h1>Your business deserves <em>its own number.</em></h1>
-              <p className="hero-copy">
-                Stop mixing business calls with personal calls. 
+              <div className="hero-copy">
+                <p>Stop mixing business calls with personal calls.</p>
                 {/* Give customers a professional number, welcome every caller, route enquiries to the right person and keep a record of your conversations — all from your mobile phone. */}
                 <ul>
                   <li className="bullet-item">Welcome every caller with your customized greeting</li>
@@ -115,7 +115,7 @@ export default function HomePage() {
                   <li className="bullet-item">Call analytics are available</li>
                   <li className="bullet-item">You can set up after office mesaages</li>
                 </ul>
-              </p>
+              </div>
               <div className="hero-ctas">
                 <OpenModalButton modal="signup" className="btn btn-gold">Get Your Business Number <span>→</span></OpenModalButton>
                 <a className="btn btn-outline" href="#how-it-works">See How It Works</a>
