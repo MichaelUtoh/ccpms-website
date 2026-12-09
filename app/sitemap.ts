@@ -8,6 +8,7 @@ const base = brand.SITE_URL;
 const routes: { url: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
   { url: "/",                      priority: 1.0, changeFrequency: "weekly" },
   { url: "/product",               priority: 0.9, changeFrequency: "weekly" },
+  { url: "/about",                 priority: 0.7, changeFrequency: "monthly" },
   { url: "/solutions/managers",    priority: 0.8, changeFrequency: "monthly" },
   { url: "/solutions/supervisors", priority: 0.8, changeFrequency: "monthly" },
   { url: "/solutions/agents",      priority: 0.8, changeFrequency: "monthly" },
