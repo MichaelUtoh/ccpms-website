@@ -15,3 +15,4 @@ section{padding:84px 0}.section-head{text-align:center;max-width:740px;margin:0 
 @media(max-width:390px){.feature-grid,.usecase-grid{grid-template-columns:1fr}.hero h1{font-size:39px}.footer-grid{grid-template-columns:1fr}.step-grid{grid-template-columns:1fr}}
 }
 @media(min-width:681px) and (max-width:1000px){.pricing-grid-4{grid-template-columns:1fr 1fr}}
+.nav-links a.current-page{color:#e65300;font-weight:800}

@@ -5,6 +5,7 @@ import brand from "@/lib/brand";
 export const metadata: Metadata = {
   title: `Terms of Service — ${brand.BRAND}`,
   description: `Terms governing the use of the ${brand.BRAND} platform and website.`,
+  alternates: { canonical: "/legal/terms" },
 };
 
 const sections = [

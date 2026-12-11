@@ -5,6 +5,7 @@ import brand from "@/lib/brand";
 export const metadata: Metadata = {
   title: `Cookie Notice — ${brand.BRAND}`,
   description: `How ${brand.BRAND} uses cookies and similar tracking technologies.`,
+  alternates: { canonical: "/legal/cookies" },
 };
 
 const cookieTypes = [

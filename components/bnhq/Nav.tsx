@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { OpenModalButton } from "./ModalProvider";
 
 const links = [
@@ -14,16 +15,26 @@ const links = [
 
 export default function Nav() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const isCurrent = (href: string) => pathname === href.split("#")[0];
   return (
     <div className="nav-wrap">
       <nav className="container">
-        <Link className="brand" href="/" aria-label="AGaf Global Systems home">
+        <Link className="brand" href="/" aria-label="AGaf Global Systems home" aria-current={pathname === "/" ? "page" : undefined}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="brand-logo" src="/logo.jpeg" alt="AGaf Global Systems" />
         </Link>
         <div className={`nav-links${open ? " open" : ""}`}>
           {links.map(([href, label]) => (
-            <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setOpen(false)}
+              className={isCurrent(href) ? "current-page" : undefined}
+              aria-current={isCurrent(href) ? "page" : undefined}
+            >
+              {label}
+            </Link>
           ))}
         </div>
         <div className="nav-actions">

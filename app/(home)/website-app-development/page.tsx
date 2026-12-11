@@ -7,6 +7,7 @@ import "./development.css";
 export const metadata: Metadata = {
   title: "Website & App Development | AGAF Global Systems",
   description: "Business-focused website, web application and mobile application development from AGAF Global Systems.",
+  alternates: { canonical: "/website-app-development" },
 };
 
 const services = [

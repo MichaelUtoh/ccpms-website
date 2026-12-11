@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import Script from "next/script";
 import "../globals.css";
 import "./home.css";
 import brand from "@/lib/brand";
@@ -20,6 +21,13 @@ export default function HomeLayout({ children }: { children: React.ReactNode }) 
     <html lang="en-NG" className={inter.variable}>
       <body>
         <div className="bnhq">{children}</div>
+        {brand.PLAUSIBLE_DOMAIN ? (
+          <Script
+            defer
+            data-domain={brand.PLAUSIBLE_DOMAIN}
+            src="https://plausible.io/js/script.js"
+          />
+        ) : null}
       </body>
     </html>
   );

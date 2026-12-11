@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import Script from "next/script";
 import "../globals.css";
 import Header from "@/components/nav/Header";
 import Footer from "@/components/nav/Footer";
@@ -56,9 +57,6 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
     googleBot: { index: true, follow: true },
-  },
-  alternates: {
-    canonical: "/",
   },
 };
 
@@ -139,6 +137,13 @@ export default function RootLayout({
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
+        {brand.PLAUSIBLE_DOMAIN ? (
+          <Script
+            defer
+            data-domain={brand.PLAUSIBLE_DOMAIN}
+            src="https://plausible.io/js/script.js"
+          />
+        ) : null}
       </body>
     </html>
   );
