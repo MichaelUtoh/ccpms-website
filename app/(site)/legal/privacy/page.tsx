@@ -5,6 +5,7 @@ import brand from "@/lib/brand";
 export const metadata: Metadata = {
   title: `Privacy Policy — ${brand.BRAND}`,
   description: `How ${brand.BRAND} collects, uses and protects your personal data.`,
+  alternates: { canonical: "/legal/privacy" },
 };
 
 const sections = [

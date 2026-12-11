@@ -1,6 +1,14 @@
 import Nav from "@/components/bnhq/Nav";
+import type { Metadata } from "next";
 import Footer from "@/components/bnhq/Footer";
 import { ModalProvider, OpenModalButton } from "@/components/bnhq/ModalProvider";
+
+export const metadata: Metadata = {
+  title: "Business Phone System for Nigerian Businesses | Business Number HQ",
+  description:
+    "Give your Nigerian business a dedicated phone number, professional greetings, call routing and call records, all managed from your mobile phone.",
+  alternates: { canonical: "/" },
+};
 
 const trust = [
   "Separate work from personal calls",

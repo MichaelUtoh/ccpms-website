@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   title: "CCPMS | Call Centre Performance Management System",
   description:
     "Measure agent productivity, call quality and customer experience. QA scorecards, KPIs, adherence, coaching and management reporting in one system.",
+  alternates: { canonical: "/ccpms" },
 };
 
 const stats = [

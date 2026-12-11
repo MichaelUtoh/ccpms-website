@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "About Us | AGAF Global Systems",
   description:
     "Learn about AGAF Global Systems, our mission and vision, and how to contact our team.",
+  alternates: { canonical: "/about" },
 };
 
 const values = [

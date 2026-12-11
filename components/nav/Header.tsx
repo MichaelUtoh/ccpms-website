@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, X } from "lucide-react";
 import brand from "@/lib/brand";
 import ThemeToggle from "@/components/nav/ThemeToggle";
@@ -12,10 +13,14 @@ const solutions = [
 ];
 
 export default function Header() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [solutionsOpen, setSolutionsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const isSolutionsActive = pathname.startsWith("/solutions/");
+  const linkClass = (href: string) =>
+    `text-ink-muted hover:text-ink transition-colors ${pathname === href ? "text-primary font-semibold" : ""}`;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -52,7 +57,8 @@ export default function Header() {
         <nav className="hidden md:flex items-center gap-7 text-sm font-medium">
           <Link
             href="/product"
-            className="text-ink-muted hover:text-ink transition-colors"
+            className={linkClass("/product")}
+            aria-current={pathname === "/product" ? "page" : undefined}
           >
             Product
           </Link>
@@ -61,9 +67,10 @@ export default function Header() {
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setSolutionsOpen((v) => !v)}
-              className="flex items-center gap-1 text-ink-muted hover:text-ink transition-colors"
+              className={`flex items-center gap-1 text-ink-muted hover:text-ink transition-colors ${isSolutionsActive ? "text-primary font-semibold" : ""}`}
               aria-expanded={solutionsOpen}
               aria-haspopup="true"
+              aria-label={isSolutionsActive ? "Solutions, current section" : "Solutions"}
             >
               Solutions
               <ChevronDown
@@ -79,7 +86,8 @@ export default function Header() {
                     key={s.href}
                     href={s.href}
                     onClick={() => setSolutionsOpen(false)}
-                    className="block px-4 py-2 text-sm text-ink-muted hover:text-ink hover:bg-surface-alt transition-colors"
+                    className={`block px-4 py-2 text-sm text-ink-muted hover:text-ink hover:bg-surface-alt transition-colors ${pathname === s.href ? "text-primary font-semibold bg-surface-alt" : ""}`}
+                    aria-current={pathname === s.href ? "page" : undefined}
                   >
                     {s.label}
                   </Link>
@@ -90,13 +98,15 @@ export default function Header() {
 
           <Link
             href="/security"
-            className="text-ink-muted hover:text-ink transition-colors"
+            className={linkClass("/security")}
+            aria-current={pathname === "/security" ? "page" : undefined}
           >
             Security
           </Link>
           <Link
             href="/pricing"
-            className="text-ink-muted hover:text-ink transition-colors"
+            className={linkClass("/pricing")}
+            aria-current={pathname === "/pricing" ? "page" : undefined}
           >
             Pricing
           </Link>
@@ -113,7 +123,8 @@ export default function Header() {
           </a>
           <Link
             href="/demo"
-            className="px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-[#1840b8] transition-colors min-h-[40px] flex items-center"
+            className={`px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-[#1840b8] transition-colors min-h-[40px] flex items-center ${pathname === "/demo" ? "ring-2 ring-primary ring-offset-2 ring-offset-surface" : ""}`}
+            aria-current={pathname === "/demo" ? "page" : undefined}
           >
             Book a demo
           </Link>
@@ -143,12 +154,13 @@ export default function Header() {
           <Link
             href="/product"
             onClick={() => setMobileOpen(false)}
-            className="block py-2.5 text-sm font-medium text-ink"
+            className={`block py-2.5 text-sm font-medium ${pathname === "/product" ? "text-primary font-semibold" : "text-ink"}`}
+            aria-current={pathname === "/product" ? "page" : undefined}
           >
             Product
           </Link>
           <div className="py-1">
-            <span className="block py-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+            <span className={`block py-2 text-xs font-semibold uppercase tracking-wider ${isSolutionsActive ? "text-primary" : "text-ink-muted"}`}>
               Solutions
             </span>
             {solutions.map((s) => (
@@ -156,7 +168,8 @@ export default function Header() {
                 key={s.href}
                 href={s.href}
                 onClick={() => setMobileOpen(false)}
-                className="block py-2 pl-3 text-sm text-ink-muted hover:text-ink"
+                className={`block py-2 pl-3 text-sm hover:text-ink ${pathname === s.href ? "text-primary font-semibold" : "text-ink-muted"}`}
+                aria-current={pathname === s.href ? "page" : undefined}
               >
                 {s.label}
               </Link>
@@ -165,14 +178,16 @@ export default function Header() {
           <Link
             href="/security"
             onClick={() => setMobileOpen(false)}
-            className="block py-2.5 text-sm font-medium text-ink"
+            className={`block py-2.5 text-sm font-medium ${pathname === "/security" ? "text-primary font-semibold" : "text-ink"}`}
+            aria-current={pathname === "/security" ? "page" : undefined}
           >
             Security
           </Link>
           <Link
             href="/pricing"
             onClick={() => setMobileOpen(false)}
-            className="block py-2.5 text-sm font-medium text-ink"
+            className={`block py-2.5 text-sm font-medium ${pathname === "/pricing" ? "text-primary font-semibold" : "text-ink"}`}
+            aria-current={pathname === "/pricing" ? "page" : undefined}
           >
             Pricing
           </Link>
@@ -186,7 +201,8 @@ export default function Header() {
             <Link
               href="/demo"
               onClick={() => setMobileOpen(false)}
-              className="px-4 py-3 rounded-lg bg-primary text-white text-sm font-semibold text-center"
+              className={`px-4 py-3 rounded-lg bg-primary text-white text-sm font-semibold text-center ${pathname === "/demo" ? "ring-2 ring-primary ring-offset-2 ring-offset-surface" : ""}`}
+              aria-current={pathname === "/demo" ? "page" : undefined}
             >
               Book a demo
             </Link>

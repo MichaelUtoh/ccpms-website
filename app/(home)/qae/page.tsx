@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Quality Assurance Evaluator (QAE) | AGAF Global Systems",
   description:
     "Evaluate recorded customer calls against your own service standards. Use structured scoring and coaching recommendations to improve customer interactions.",
+  alternates: { canonical: "/qae" },
 };
 
 const benefits = [
