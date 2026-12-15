@@ -5,7 +5,7 @@ import Link from "next/link";
 
 const steps = ["Your account", "Choose a number", "Choose a plan", "Payment", "Verify identity"];
 
-const numbers = ["0203 950 3000", "0203 950 3001", "0203 950 3002", "0203 950 3004", "0203 950 3005", "0203 950 3100", "0203 950 3200", "0203 950 3300", "0203 950 3400", "0203 950 3500"];
+const DEFAULT_NUMBER = "PENDING_NUMBER_ASSIGNMENT";
 
 const SAMPLE_NIN = "12345678901";
 
@@ -20,9 +20,8 @@ const naira = (n: number) => "₦" + n.toLocaleString("en-NG");
 export default function Onboarding() {
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
-  const [number, setNumber] = useState("");
+  const [number, setNumber] = useState(DEFAULT_NUMBER);
   const [biz, setBiz] = useState("");
-  const [query, setQuery] = useState("");
   const [planId, setPlanId] = useState("");
   const [nin, setNin] = useState("");
   const [cam, setCam] = useState<"idle" | "live" | "captured">("idle");
@@ -48,7 +47,7 @@ export default function Onboarding() {
   const capture = () => { stopCam(); setCam("captured"); };
   const restart = () => {
     stopCam();
-    setDone(false); setStep(0); setNumber(""); setBiz(""); setQuery(""); setPlanId(""); setNin(""); setCam("idle"); setCamErr(""); setAck(false);
+    setDone(false); setStep(0); setNumber(DEFAULT_NUMBER); setBiz(""); setPlanId(""); setNin(""); setCam("idle"); setCamErr(""); setAck(false);
     window.scrollTo({ top: 0 });
   };
   const kycReady = /^\d{11}$/.test(nin) && cam === "captured" && ack;
@@ -100,7 +99,7 @@ export default function Onboarding() {
               <p className="ob-sub">{biz || "You"}, you&rsquo;ve explored the complete onboarding journey.</p>
               <div className="ob-card">
                 <span className="ob-pill">Preview submission complete</span>
-                <div className="ob-final-number">{number}</div>
+                <div className="ob-final-number">{number === DEFAULT_NUMBER ? "Number assigned during setup" : number}</div>
                 <div className="ob-sum"><span>Plan</span><b>{plan?.name} · {plan?.users}</b></div>
                 <div className="ob-sum"><span>Monthly price</span><b>{plan?.price ? naira(plan.price) : "To be confirmed"}</b></div>
                 <div className="ob-sum"><span>Payment</span><b>Simulated confirmation</b></div>
@@ -143,23 +142,11 @@ export default function Onboarding() {
               {step === 1 && (
                 <>
                   <div className="kicker">01 / YOUR BUSINESS LINE</div>
-                  <h1>Good numbers. Great beginnings.</h1>
-                  <p className="ob-sub">Welcome, {biz || "there"}. Choose the number your customers remember.</p>
-                  <div className="ob-pool"><span>Number pool</span><b>{numbers.length} sample business numbers</b></div>
-                  <div className="ob-search">
-                    <label htmlFor="q">Find your favourite ending</label>
-                    <input id="q" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search numbers, e.g. 3000" />
-                  </div>
-                  <div className="ob-numgrid" role="radiogroup" aria-label="Business numbers">
-                    {numbers.filter((n) => n.replace(/\s/g, "").includes(query.replace(/\s/g, ""))).map((n) => (
-                      <button type="button" role="radio" aria-checked={n === number} key={n} className={`ob-num${n === number ? " on" : ""}`} onClick={() => setNumber(n)}>
-                        <span><strong>{n}</strong><small>SAMPLE BUSINESS NUMBER</small></span>
-                        <i aria-hidden />
-                      </button>
-                    ))}
-                  </div>
-                  <p className="ob-hint">Sample inventory only. Selecting a number does not reserve or activate it.</p>
-                  <Actions back={() => setStep(0)} backLabel="Account" label="Choose a plan" disabled={!number} />
+                  <h1>Your business number.</h1>
+                  <p className="ob-sub">Welcome, {biz || "there"}. Number selection is temporarily unavailable.</p>
+                  <div className="ob-pool"><span>Number availability</span><b>Number selection is temporarily unavailable</b></div>
+                  <div className="notice">You can continue with your setup. Our team will help assign a business number when the service is available.</div>
+                  <Actions back={() => setStep(0)} backLabel="Account" label="Choose a plan" />
                 </>
               )}
 
@@ -168,7 +155,7 @@ export default function Onboarding() {
                   <div className="kicker">02 / MAKE ROOM TO GROW</div>
                   <h1>A plan for your next chapter.</h1>
                   <p className="ob-sub">Start with the team you have today. All published prices are billed monthly.</p>
-                  <div className="ob-pool"><span>Your chosen number</span><b>{number}</b></div>
+                  <div className="ob-pool"><span>Your business number</span><b>{number === DEFAULT_NUMBER ? "Assigned during setup" : number}</b></div>
                   <div className="ob-plangrid" role="radiogroup" aria-label="Plans">
                     {plans.map((pl) => (
                       <button type="button" role="radio" aria-checked={pl.id === planId} key={pl.id} className={`ob-plan${pl.id === planId ? " on" : ""}`} onClick={() => setPlanId(pl.id)}>
@@ -199,7 +186,7 @@ export default function Onboarding() {
                   <p className="ob-sub">Review your selection before trying the payment confirmation preview.</p>
                   <div className="ob-card">
                     <span className="ob-pill">Awaiting demo confirmation</span>
-                    <div className="ob-sum"><span>Business number</span><b>{number}</b></div>
+                    <div className="ob-sum"><span>Business number</span><b>{number === DEFAULT_NUMBER ? "Assigned during setup" : number}</b></div>
                     <div className="ob-sum"><span>{plan?.name} plan · {plan?.users}</span><b>{plan?.price ? `${naira(plan.price)}/month` : "To be confirmed"}</b></div>
                     <div className="ob-sum total"><span>Monthly total</span><b>{plan?.price ? naira(plan.price) : "To be confirmed"}</b></div>
                     <div className="notice">This is a simulated checkout. No money is collected and no card or banking details are requested.</div>
