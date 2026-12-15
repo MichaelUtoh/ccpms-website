@@ -73,7 +73,7 @@ export default function AboutPage() {
             <div className="about-values">
               {values.map(([title, text], i) => (
                 <article className="about-value" key={title}>
-                  <span>{String(i + 1).padStart(2, "0")}</span>
+                  {/* <span>{String(i + 1).padStart(2, "0")}</span> */}
                   <h3>{title}</h3>
                   <p>{text}</p>
                 </article>
