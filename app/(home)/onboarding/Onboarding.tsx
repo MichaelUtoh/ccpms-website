@@ -22,11 +22,18 @@ export default function Onboarding() {
   const [done, setDone] = useState(false);
   const [number, setNumber] = useState(DEFAULT_NUMBER);
   const [biz, setBiz] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [planId, setPlanId] = useState("");
   const [nin, setNin] = useState("");
   const [cam, setCam] = useState<"idle" | "live" | "captured">("idle");
+  const [captureType, setCaptureType] = useState<"camera" | "sample" | "">("");
   const [camErr, setCamErr] = useState("");
   const [ack, setAck] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [submissionId, setSubmissionId] = useState("");
+  const requestIdRef = useRef<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const plan = plans.find((p) => p.id === planId);
@@ -44,19 +51,60 @@ export default function Onboarding() {
       setCamErr("Camera unavailable here. Use the sample capture instead.");
     }
   };
-  const capture = () => { stopCam(); setCam("captured"); };
+  const capture = () => { stopCam(); setCaptureType("camera"); setCam("captured"); };
+  const useSampleCapture = () => { stopCam(); setCaptureType("sample"); setCam("captured"); };
   const restart = () => {
     stopCam();
-    setDone(false); setStep(0); setNumber(DEFAULT_NUMBER); setBiz(""); setPlanId(""); setNin(""); setCam("idle"); setCamErr(""); setAck(false);
+    setDone(false); setStep(0); setNumber(DEFAULT_NUMBER); setBiz(""); setEmail(""); setPhone(""); setPlanId(""); setNin(""); setCam("idle"); setCaptureType(""); setCamErr(""); setAck(false); setSubmitting(false); setSubmitError(""); setSubmissionId(""); requestIdRef.current = null;
     window.scrollTo({ top: 0 });
   };
   const kycReady = /^\d{11}$/.test(nin) && cam === "captured" && ack;
 
-  const next = (e: React.FormEvent) => {
+  const next = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     window.scrollTo({ top: 0 });
-    if (step === steps.length - 1) setDone(true);
-    else setStep(step + 1);
+    if (step !== steps.length - 1) {
+      setStep(step + 1);
+      return;
+    }
+
+    if (!plan || !kycReady || submitting) return;
+    setSubmitting(true);
+    setSubmitError("");
+    requestIdRef.current ??= crypto.randomUUID();
+
+    try {
+      const response = await fetch("/api/onboarding", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          requestId: requestIdRef.current,
+          businessName: biz.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          planId: plan.id,
+          planName: plan.name,
+          userRange: plan.users,
+          monthlyPriceNgn: plan.price,
+          businessNumber: number,
+          businessNumberStatus: "pending",
+          nin,
+          paymentStatus: "simulated",
+          kycStatus: "preview_unverified",
+          kycAcknowledged: ack,
+          captureType,
+          captureStatus: "captured_no_image_stored",
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || "We couldn’t save your preview submission. Please try again.");
+      setSubmissionId(typeof result.submissionId === "string" ? result.submissionId : "");
+      setDone(true);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "We couldn’t save your preview submission. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -98,12 +146,16 @@ export default function Onboarding() {
               <h1>Ready for your next chapter.</h1>
               <p className="ob-sub">{biz || "You"}, you&rsquo;ve explored the complete onboarding journey.</p>
               <div className="ob-card">
-                <span className="ob-pill">Preview submission complete</span>
+                <span className="ob-pill">Preview submission saved</span>
                 <div className="ob-final-number">{number === DEFAULT_NUMBER ? "Number assigned during setup" : number}</div>
+                <div className="ob-sum"><span>Business</span><b>{biz}</b></div>
+                <div className="ob-sum"><span>Email</span><b>{email}</b></div>
+                <div className="ob-sum"><span>Phone</span><b>{phone}</b></div>
                 <div className="ob-sum"><span>Plan</span><b>{plan?.name} · {plan?.users}</b></div>
                 <div className="ob-sum"><span>Monthly price</span><b>{plan?.price ? naira(plan.price) : "To be confirmed"}</b></div>
                 <div className="ob-sum"><span>Payment</span><b>Simulated confirmation</b></div>
-                <div className="ob-sum"><span>KYC</span><b>Sample submitted · unverified</b></div>
+                <div className="ob-sum"><span>KYC</span><b>{captureType === "sample" ? "Sample capture · unverified" : "Camera capture · unverified"}</b></div>
+                {submissionId && <div className="ob-sum"><span>Submission reference</span><b>{submissionId}</b></div>}
                 <div className="notice" style={{ marginTop: 22 }}>No number is reserved or activated. A live service requires real account authentication, payment confirmation and a connected identity verification provider.</div>
                 <a className="btn btn-gold ob-btn" href="mailto:Sales@agafglobalsystem.com.ng">Talk to our team ↗</a>
               </div>
@@ -121,18 +173,13 @@ export default function Onboarding() {
                   <p className="ob-sub">Create your dashboard, pick your number and get ready for your first business call.</p>
                   <div className="ob-card">
                     <div className="field"><label htmlFor="b">Business name</label><input id="b" required value={biz} onChange={(e) => setBiz(e.target.value)} placeholder="e.g. Adunni’s Studio" /></div>
-                    <div className="field"><label htmlFor="e">Email address</label><input id="e" type="email" required placeholder="you@example.com" /></div>
-                    <div className="field"><label htmlFor="p">Phone number</label><input id="p" type="tel" required placeholder="e.g. 0800 000 0000" /></div>
+                    <div className="field"><label htmlFor="e">Email address</label><input id="e" name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></div>
+                    <div className="field"><label htmlFor="p">Phone number</label><input id="p" name="phone" type="tel" autoComplete="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="e.g. 0800 000 0000" /></div>
                     <div className="field">
                       <label htmlFor="nin">NIN <span style={{ fontWeight: 500, color: "#777" }}>(optional)</span></label>
                       <input id="nin" value={nin} onChange={(e) => setNin(e.target.value.replace(/\D/g, ""))} inputMode="numeric" maxLength={11} pattern="[0-9]{11}" title="NIN is 11 digits" placeholder="11-digit National Identification Number" />
                     </div>
-                    <div className="field">
-                      <label htmlFor="pw">Choose a password</label>
-                      <input id="pw" type="password" required minLength={8} placeholder="At least 8 characters" />
-                      <small>Use an example password, never your real password.</small>
-                    </div>
-                    <div className="notice">Design preview: this form does not create or authenticate an account. Sample details are used only during this visit.</div>
+                    <div className="notice">Preview only: no account is created. If submissions are enabled, these details are saved to the onboarding sheet at the final step. Do not enter a real NIN.</div>
                     <button className="btn btn-gold ob-btn">Create preview dashboard <span>→</span></button>
                     <p className="ob-alt">Already have an account? <a href="#">Log in</a></p>
                   </div>
@@ -204,7 +251,7 @@ export default function Onboarding() {
                   <p className="ob-sub">Explore the identity submission step after your demo payment confirmation.</p>
                   <div className="ob-card">
                     <span className="ob-pill">Demo payment confirmed</span>
-                    <div className="notice" style={{ marginTop: 16 }}>KYC preview only. Use the supplied sample NIN. A facial capture is not a liveness or identity check; nothing is sent to a verification provider.</div>
+                    <div className="notice" style={{ marginTop: 16 }}>KYC preview only. Use the supplied sample NIN, not a real one. The NIN and capture status are saved with the onboarding submission, but no face image is uploaded and nothing is sent to an identity verification provider.</div>
                     <div className="field">
                       <label htmlFor="kyc-nin">National Identification Number (NIN)</label>
                       <input id="kyc-nin" value={nin} onChange={(e) => setNin(e.target.value.replace(/\D/g, ""))} inputMode="numeric" maxLength={11} placeholder="Use the sample NIN below" />
@@ -221,14 +268,15 @@ export default function Onboarding() {
                         {cam === "live"
                           ? <button type="button" className="btn btn-outline" onClick={capture}>Capture</button>
                           : <button type="button" className="btn btn-outline" onClick={openCam}>Open camera</button>}
-                        <button type="button" className="btn btn-outline" onClick={() => { stopCam(); setCam("captured"); }}>Use sample capture</button>
+                        <button type="button" className="btn btn-outline" onClick={useSampleCapture}>Use sample capture</button>
                       </div>
                     </div>
                     <label className="ob-check-row">
                       <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} />
                       I understand this is a preview, and the NIN and capture are not verified or submitted to a live service.
                     </label>
-                    <button className="btn btn-gold ob-btn" disabled={!kycReady}>Submit KYC preview <span>→</span></button>
+                    {submitError && <div className="notice" role="alert">{submitError}</div>}
+                    <button className="btn btn-gold ob-btn" disabled={!kycReady || submitting}>{submitting ? "Saving preview…" : "Submit KYC preview"} <span>→</span></button>
                   </div>
                   <div className="ob-actions"><button type="button" className="btn btn-outline" onClick={() => { stopCam(); setCam("idle"); setStep(3); }}>← Payment summary</button></div>
                 </>
@@ -237,7 +285,7 @@ export default function Onboarding() {
           )}
         </div>
 
-        <p className="ob-foot">No real account, payment or identity check is created. Progress resets on refresh.<br />Use sample details and a password you don&rsquo;t use elsewhere.</p>
+        <p className="ob-foot">No real account, payment or identity check is created. Progress resets on refresh.</p>
       </main>
     </div>
   );
