@@ -23,9 +23,8 @@ export default function Footer() {
         </div>
         <div>
           <h4>Contact</h4>
-          <a href="mailto:hello@example.com">hello@example.com</a>
-          <a href="#">Nigeria</a>
-          <p>Contact details to be updated before launch.</p>
+          <a href="mailto:hello@example.com">sales@agafglobalsystem.com.ng</a>
+          <p>House 2, Phase 3, Tpumpy Estate, Lugbe, Abuja, Nigeria.</p>
         </div>
       </div>
       <div className="footer-bottom">
